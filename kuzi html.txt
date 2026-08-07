@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽選くじ</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            text-align: center;
+            background-color: #f7f9fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 80%;
+            width: 400px;
+        }
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .result {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff4757;
+            margin: 20px 0;
+            animation: pop 0.5s ease-out;
+        }
+        .timer {
+            font-size: 14px;
+            color: #777;
+            margin-top: 20px;
+        }
+        /* 20秒後に表示する閉じ案内ボタン */
+        .close-btn {
+            display: none;
+            background-color: #2ed573;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-card">
+    <h1 id="title">🎉 抽選結果 🎉</h1>
+    <!-- ここにランダムな結果が表示されます -->
+    <div class="result" id="result-text">抽選中...</div>
+    <!-- カウントダウンタイマー -->
+    <div class="timer" id="timer-text">あと 20 秒で終了します</div>
+    <!-- 20秒後に表示されるボタン -->
+    <div class="close-btn" id="close-button" onclick="closeWindow()">画面を閉じてカメラに戻る</div>
+</div>
+
+<script>
+    // 1. 確率の設定（合計で100になるようにします）
+    const prizes = [
+        { name: "カレー🍛", weight: 10 },
+        { name: "ジュース🍹", weight: 20 },
+        { name: "うまい棒🥢", weight: 30 },
+        { name: "はずれぜんぜん無し確率調整用のはずですが、今回は「はずれ」💀", weight: 40 }
+    ];
+
+    // はずれの名称をスッキリ修正
+    prizes[3].name = "はずれ 😭";
+
+    // 2. ランダム抽選の処理
+    function drawPrize() {
+        let rand = Math.random() * 100; // 0〜100のランダムな数字
+        let cumulativeWeight = 0;
+
+        for (let prize of prizes) {
+            cumulativeWeight += prize.weight;
+            if (rand < cumulativeWeight) {
+                return prize.name;
+            }
+        }
+        return "はずれ 😭";
+    }
+
+    // 画面が開いたらすぐに抽選を実行
+    const finalResult = drawPrize();
+    document.getElementById("result-text").innerText = finalResult;
+
+    // 3. 20秒のカウントダウンタイマー処理
+    let timeLeft = 20;
+    const timerText = document.getElementById("timer-text");
+    const closeButton = document.getElementById("close-button");
+    const titleText = document.getElementById("title");
+    const resultText = document.getElementById("result-text");
+
+    const countdown = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+            timerText.innerText = `あと ${timeLeft} 秒で終了します`;
+        } else {
+            clearInterval(countdown);
+            // 20秒経ったら、結果を隠して「閉じる案内」を大きく出す
+            titleText.innerText = "時間切れ";
+            resultText.style.display = "none";
+            timerText.style.display = "none";
+            closeButton.style.display = "block"; // ボタンを表示
+        }
+    }, 1000);
+
+    // 4. 閉じるボタンが押された時の処理
+    function closeWindow() {
+        // 通常のタブ閉じを試みる
+        window.close();
+        // もし閉じられなかった場合は、スマホの「戻る」を強制してカメラ画面へ戻しやすくする
+        history.back();
+    }
+</script>
+
+</body>
+</html>
